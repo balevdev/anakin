@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: Boyan Balev and contributors
+# SPDX-License-Identifier: Elastic-2.0
+
+/bin/
+node_modules/
+target/
+dist/
+coverage.out
+.DS_Store
+.idea/
+.vscode/
+.env
+.env.*

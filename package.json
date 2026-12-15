@@ -1,0 +1,6 @@
+{
+  "name": "anakin",
+  "private": true,
+  "license": "Elastic-2.0",
+  "packageManager": "pnpm@12.29.0"
+}

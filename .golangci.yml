@@ -1,0 +1,221 @@
+# SPDX-FileCopyrightText: Boyan Balev and contributors
+# SPDX-License-Identifier: Elastic-2.0
+
+# Every finding fails the build. Fix the code or remove the rule here; never
+# downgrade a rule to a warning.
+
+version: "2"
+
+run:
+  timeout: 5m
+  build-tags: [e2e]
+  modules-download-mode: readonly
+
+formatters:
+  enable:
+    - gci
+    - gofumpt
+  settings:
+    gci:
+      sections: [standard, default, prefix(github.com/balevdev/anakin)]
+    gofumpt:
+      module-path: github.com/balevdev/anakin
+
+linters:
+  default: none
+  enable:
+    - bodyclose
+    - contextcheck
+    - copyloopvar
+    - depguard
+    - durationcheck
+    - errcheck
+    - errorlint
+    - exhaustive
+    - fatcontext
+    - forcetypeassert
+    - gocheckcompilerdirectives
+    - gosec
+    - govet
+    - ineffassign
+    - makezero
+    - misspell
+    - nilerr
+    - noctx
+    - nolintlint
+    - reassign
+    - revive
+    - staticcheck
+    - unconvert
+    - unparam
+    - unused
+    - usetesting
+    - wastedassign
+  settings:
+    # Boundaries between contexts (I-PL-1, docs/context-map.md). Entries are plain
+    # prefixes: end them with "/", or with "$" for one exact package. depguard
+    # sees direct imports only. hack/repo tests these rules.
+    depguard:
+      rules:
+        apps:
+          list-mode: lax
+          files: ["**/internal/apps/**"]
+          deny: &own-context-only
+            - pkg: github.com/balevdev/anakin/
+              desc: a context imports only api/, internal/kernel and its own packages
+          allow:
+            - github.com/balevdev/anakin/api/
+            - github.com/balevdev/anakin/internal/kernel$
+            - github.com/balevdev/anakin/internal/kernel/
+            - github.com/balevdev/anakin/internal/apps/
+        delivery:
+          list-mode: lax
+          files: ["**/internal/delivery/**"]
+          deny: *own-context-only
+          allow:
+            - github.com/balevdev/anakin/api/
+            - github.com/balevdev/anakin/internal/kernel$
+            - github.com/balevdev/anakin/internal/kernel/
+            - github.com/balevdev/anakin/internal/delivery/
+        edge:
+          list-mode: lax
+          files: ["**/internal/edge/**"]
+          deny: *own-context-only
+          allow:
+            - github.com/balevdev/anakin/api/
+            - github.com/balevdev/anakin/internal/kernel$
+            - github.com/balevdev/anakin/internal/kernel/
+            - github.com/balevdev/anakin/internal/edge/
+        engine:
+          list-mode: lax
+          files: ["**/internal/engine/**"]
+          deny: *own-context-only
+          allow:
+            - github.com/balevdev/anakin/api/
+            - github.com/balevdev/anakin/internal/kernel$
+            - github.com/balevdev/anakin/internal/kernel/
+            - github.com/balevdev/anakin/internal/engine/
+        fleet:
+          list-mode: lax
+          files: ["**/internal/fleet/**"]
+          deny: *own-context-only
+          allow:
+            - github.com/balevdev/anakin/api/
+            - github.com/balevdev/anakin/internal/kernel$
+            - github.com/balevdev/anakin/internal/kernel/
+            - github.com/balevdev/anakin/internal/fleet/
+        identity:
+          list-mode: lax
+          files: ["**/internal/identity/**"]
+          deny: *own-context-only
+          allow:
+            - github.com/balevdev/anakin/api/
+            - github.com/balevdev/anakin/internal/kernel$
+            - github.com/balevdev/anakin/internal/kernel/
+            - github.com/balevdev/anakin/internal/identity/
+        insight:
+          list-mode: lax
+          files: ["**/internal/insight/**"]
+          deny: *own-context-only
+          allow:
+            - github.com/balevdev/anakin/api/
+            - github.com/balevdev/anakin/internal/kernel$
+            - github.com/balevdev/anakin/internal/kernel/
+            - github.com/balevdev/anakin/internal/insight/
+        # Every context may import the kernel, so a Kubernetes client here would
+        # reach domain packages through it.
+        kernel:
+          list-mode: strict
+          files: ["**/internal/kernel/**"]
+          allow:
+            - $gostd
+            - github.com/balevdev/anakin/api/
+            - github.com/balevdev/anakin/internal/kernel$
+            - github.com/balevdev/anakin/internal/kernel/
+        # A new entry must be pure: no I/O and no Kubernetes client. The context
+        # rules above keep a domain from importing the domain of another context.
+        domain:
+          list-mode: strict
+          files: ["**/internal/*/domain/**", "!$test"]
+          allow:
+            - github.com/balevdev/anakin/api/
+            - github.com/balevdev/anakin/internal/kernel$
+            - github.com/balevdev/anakin/internal/kernel/
+            - github.com/balevdev/anakin/internal/apps/domain$
+            - github.com/balevdev/anakin/internal/apps/domain/
+            - github.com/balevdev/anakin/internal/delivery/domain$
+            - github.com/balevdev/anakin/internal/delivery/domain/
+            - github.com/balevdev/anakin/internal/edge/domain$
+            - github.com/balevdev/anakin/internal/edge/domain/
+            - github.com/balevdev/anakin/internal/engine/domain$
+            - github.com/balevdev/anakin/internal/engine/domain/
+            - github.com/balevdev/anakin/internal/fleet/domain$
+            - github.com/balevdev/anakin/internal/fleet/domain/
+            - github.com/balevdev/anakin/internal/identity/domain$
+            - github.com/balevdev/anakin/internal/identity/domain/
+            - github.com/balevdev/anakin/internal/insight/domain$
+            - github.com/balevdev/anakin/internal/insight/domain/
+            - bytes$
+            - cmp$
+            - container/heap$
+            - container/list$
+            - context$
+            - crypto/sha256$
+            - encoding$
+            - encoding/base64$
+            - encoding/binary$
+            - encoding/hex$
+            - encoding/json$
+            - errors$
+            - fmt$
+            - hash$
+            - hash/fnv$
+            - iter$
+            - maps$
+            - math$
+            - math/big$
+            - math/bits$
+            - net/netip$
+            - net/url$
+            - path$
+            - reflect$
+            - regexp$
+            - slices$
+            - sort$
+            - strconv$
+            - strings$
+            - sync$
+            - sync/atomic$
+            - text/template$
+            - time$
+            - unicode$
+            - unicode/utf8$
+            - k8s.io/api/
+            - k8s.io/apimachinery/pkg/api/
+            - k8s.io/apimachinery/pkg/apis/meta/v1$
+            - k8s.io/apimachinery/pkg/labels$
+            - k8s.io/apimachinery/pkg/runtime$
+            - k8s.io/apimachinery/pkg/runtime/schema$
+            - k8s.io/apimachinery/pkg/types$
+            - k8s.io/apimachinery/pkg/util/intstr$
+            - k8s.io/apimachinery/pkg/util/validation$
+            - k8s.io/apimachinery/pkg/util/validation/field$
+    errcheck:
+      check-type-assertions: true
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+  exclusions:
+    # A "Code generated" header must not hide a forbidden import.
+    generated: disable
+    rules:
+      # Tests run fixed commands and read fixed files.
+      - path: _test\.go$
+        linters: [gosec]
+        text: G204|G304
+
+issues:
+  # By default one line shows one finding, so another linter can hide depguard.
+  uniq-by-line: false
+  max-issues-per-linter: 0
+  max-same-issues: 0

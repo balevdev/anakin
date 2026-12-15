@@ -1,0 +1,276 @@
+{
+  "project": "Anakin MVP",
+  "exportedAt": "2026-12-15",
+  "issues": [
+    {
+      "id": "GAL-1",
+      "title": "T01 · Repo constitution: monorepo, toolchain, harness, ADRs, licence",
+      "url": "https://linear.app/devspace/issue/GAL-1/t01-repo-constitution-monorepo-toolchain-harness-adrs-licence",
+      "milestone": "M0 Foundation",
+      "context": "platform",
+      "door": "one-way",
+      "status": "In Progress"
+    },
+    {
+      "id": "GAL-2",
+      "title": "T02 · Supply chain and release spine",
+      "url": "https://linear.app/devspace/issue/GAL-2/t02-supply-chain-and-release-spine",
+      "milestone": "M0 Foundation",
+      "context": "platform",
+      "door": "two-way",
+      "status": "Backlog"
+    },
+    {
+      "id": "GAL-3",
+      "title": "T03 · API contract foundation: KRM conventions and Connect scaffold",
+      "url": "https://linear.app/devspace/issue/GAL-3/t03-api-contract-foundation-krm-conventions-and-connect-scaffold",
+      "milestone": "M0 Foundation",
+      "context": "platform",
+      "door": "one-way",
+      "status": "Backlog"
+    },
+    {
+      "id": "GAL-4",
+      "title": "T04 · Control plane kernel: `anakind` modular monolith",
+      "url": "https://linear.app/devspace/issue/GAL-4/t04-control-plane-kernel-anakind-modular-monolith",
+      "milestone": "M0 Foundation",
+      "context": "platform",
+      "door": "two-way",
+      "status": "Backlog"
+    },
+    {
+      "id": "GAL-5",
+      "title": "T05 · Identity and access: OIDC, impersonation, projects, tokens",
+      "url": "https://linear.app/devspace/issue/GAL-5/t05-identity-and-access-oidc-impersonation-projects-tokens",
+      "milestone": "M0 Foundation",
+      "context": "identity",
+      "door": "one-way",
+      "status": "Backlog"
+    },
+    {
+      "id": "GAL-6",
+      "title": "T06 · Apply engine: plan, diff, apply, explain, eject",
+      "url": "https://linear.app/devspace/issue/GAL-6/t06-apply-engine-plan-diff-apply-explain-eject",
+      "milestone": "M0 Foundation",
+      "context": "engine",
+      "door": "one-way",
+      "status": "Backlog"
+    },
+    {
+      "id": "GAL-7",
+      "title": "T07 · Fleet: Cluster object, kubeconfig provider, transport, API proxy",
+      "url": "https://linear.app/devspace/issue/GAL-7/t07-fleet-cluster-object-kubeconfig-provider-transport-api-proxy",
+      "milestone": "M1 Vertical slice",
+      "context": "fleet",
+      "door": "one-way",
+      "status": "Backlog"
+    },
+    {
+      "id": "GAL-8",
+      "title": "T08 · Apps: App, Environment, Release, Rollout and the pure renderer",
+      "url": "https://linear.app/devspace/issue/GAL-8/t08-apps-app-environment-release-rollout-and-the-pure-renderer",
+      "milestone": "M1 Vertical slice",
+      "context": "apps",
+      "door": "one-way",
+      "status": "Backlog"
+    },
+    {
+      "id": "GAL-9",
+      "title": "T09 · Source and build: Build object, sandboxed BuildKit, registry",
+      "url": "https://linear.app/devspace/issue/GAL-9/t09-source-and-build-build-object-sandboxed-buildkit-registry",
+      "milestone": "M1 Vertical slice",
+      "context": "delivery",
+      "door": "two-way",
+      "status": "Backlog"
+    },
+    {
+      "id": "GAL-10",
+      "title": "T10 · Edge: Domain, Gateway API routing, automatic TLS",
+      "url": "https://linear.app/devspace/issue/GAL-10/t10-edge-domain-gateway-api-routing-automatic-tls",
+      "milestone": "M1 Vertical slice",
+      "context": "edge",
+      "door": "one-way",
+      "status": "Backlog"
+    },
+    {
+      "id": "GAL-11",
+      "title": "T11 · Config and secrets: versioned config revisions",
+      "url": "https://linear.app/devspace/issue/GAL-11/t11-config-and-secrets-versioned-config-revisions",
+      "milestone": "M1 Vertical slice",
+      "context": "apps",
+      "door": "one-way",
+      "status": "Backlog"
+    },
+    {
+      "id": "GAL-12",
+      "title": "T12 · CLI v1 and the ten-minute path",
+      "url": "https://linear.app/devspace/issue/GAL-12/t12-cli-v1-and-the-ten-minute-path",
+      "milestone": "M1 Vertical slice",
+      "context": "surface",
+      "door": "one-way",
+      "status": "Backlog"
+    },
+    {
+      "id": "GAL-13",
+      "title": "T13 · Read model, audit trail and event feed",
+      "url": "https://linear.app/devspace/issue/GAL-13/t13-read-model-audit-trail-and-event-feed",
+      "milestone": "M2 Interfaces",
+      "context": "insight",
+      "door": "two-way",
+      "status": "Backlog"
+    },
+    {
+      "id": "GAL-14",
+      "title": "T14 · Web console foundation and the Simple depth",
+      "url": "https://linear.app/devspace/issue/GAL-14/t14-web-console-foundation-and-the-simple-depth",
+      "milestone": "M2 Interfaces",
+      "context": "surface",
+      "door": "two-way",
+      "status": "Backlog"
+    },
+    {
+      "id": "GAL-15",
+      "title": "T15 · Resource depth and escape hatch",
+      "url": "https://linear.app/devspace/issue/GAL-15/t15-resource-depth-and-escape-hatch",
+      "milestone": "M2 Interfaces",
+      "context": "surface",
+      "door": "two-way",
+      "status": "Backlog"
+    },
+    {
+      "id": "GAL-16",
+      "title": "T16 · Runtime insight: logs, events, metrics, diagnosis",
+      "url": "https://linear.app/devspace/issue/GAL-16/t16-runtime-insight-logs-events-metrics-diagnosis",
+      "milestone": "M2 Interfaces",
+      "context": "insight",
+      "door": "two-way",
+      "status": "Backlog"
+    },
+    {
+      "id": "GAL-17",
+      "title": "T17 · Desktop app on Tauri v2",
+      "url": "https://linear.app/devspace/issue/GAL-17/t17-desktop-app-on-tauri-v2",
+      "milestone": "M2 Interfaces",
+      "context": "surface",
+      "door": "two-way",
+      "status": "Backlog"
+    },
+    {
+      "id": "GAL-18",
+      "title": "T18 · Agent surface: MCP server, agent identities, approvals",
+      "url": "https://linear.app/devspace/issue/GAL-18/t18-agent-surface-mcp-server-agent-identities-approvals",
+      "milestone": "M2 Interfaces",
+      "context": "surface",
+      "door": "one-way",
+      "status": "Backlog"
+    },
+    {
+      "id": "GAL-19",
+      "title": "T19 · Agent and outbound tunnel",
+      "url": "https://linear.app/devspace/issue/GAL-19/t19-agent-and-outbound-tunnel",
+      "milestone": "M3 Reach",
+      "context": "fleet",
+      "door": "one-way",
+      "status": "Backlog"
+    },
+    {
+      "id": "GAL-20",
+      "title": "T20 · Single-machine installer on k3s",
+      "url": "https://linear.app/devspace/issue/GAL-20/t20-single-machine-installer-on-k3s",
+      "milestone": "M3 Reach",
+      "context": "fleet",
+      "door": "two-way",
+      "status": "Backlog"
+    },
+    {
+      "id": "GAL-21",
+      "title": "T21 · Capability adapters, SDK and conformance kit",
+      "url": "https://linear.app/devspace/issue/GAL-21/t21-capability-adapters-sdk-and-conformance-kit",
+      "milestone": "M3 Reach",
+      "context": "fleet",
+      "door": "one-way",
+      "status": "Backlog"
+    },
+    {
+      "id": "GAL-22",
+      "title": "T22 · Preview environments and promotion",
+      "url": "https://linear.app/devspace/issue/GAL-22/t22-preview-environments-and-promotion",
+      "milestone": "M3 Reach",
+      "context": "apps",
+      "door": "two-way",
+      "status": "Backlog"
+    },
+    {
+      "id": "GAL-23",
+      "title": "T23 · Tenancy tiers, quotas and policy guardrails",
+      "url": "https://linear.app/devspace/issue/GAL-23/t23-tenancy-tiers-quotas-and-policy-guardrails",
+      "milestone": "M3 Reach",
+      "context": "identity",
+      "door": "one-way",
+      "status": "Backlog"
+    },
+    {
+      "id": "GAL-24",
+      "title": "T24 · Docs, examples and contributor experience",
+      "url": "https://linear.app/devspace/issue/GAL-24/t24-docs-examples-and-contributor-experience",
+      "milestone": "M3 Reach",
+      "context": "platform",
+      "door": "two-way",
+      "status": "Backlog"
+    },
+    {
+      "id": "GAL-25",
+      "title": "T25 · Gardener on Hetzner",
+      "url": "https://linear.app/devspace/issue/GAL-25/t25-gardener-on-hetzner",
+      "milestone": "M4 Fleet and MVP",
+      "context": "fleet",
+      "door": "two-way",
+      "status": "Backlog"
+    },
+    {
+      "id": "GAL-26",
+      "title": "T26 · Second provider and contract freeze",
+      "url": "https://linear.app/devspace/issue/GAL-26/t26-second-provider-and-contract-freeze",
+      "milestone": "M4 Fleet and MVP",
+      "context": "fleet",
+      "door": "one-way",
+      "status": "Backlog"
+    },
+    {
+      "id": "GAL-27",
+      "title": "T27 · Metering, budgets and hibernation",
+      "url": "https://linear.app/devspace/issue/GAL-27/t27-metering-budgets-and-hibernation",
+      "milestone": "M4 Fleet and MVP",
+      "context": "insight",
+      "door": "two-way",
+      "status": "Backlog"
+    },
+    {
+      "id": "GAL-28",
+      "title": "T28 · Backup, disaster recovery and upgrades",
+      "url": "https://linear.app/devspace/issue/GAL-28/t28-backup-disaster-recovery-and-upgrades",
+      "milestone": "M4 Fleet and MVP",
+      "context": "platform",
+      "door": "two-way",
+      "status": "Backlog"
+    },
+    {
+      "id": "GAL-29",
+      "title": "T29 · Security hardening and threat-model closure",
+      "url": "https://linear.app/devspace/issue/GAL-29/t29-security-hardening-and-threat-model-closure",
+      "milestone": "M4 Fleet and MVP",
+      "context": "platform",
+      "door": "two-way",
+      "status": "Backlog"
+    },
+    {
+      "id": "GAL-30",
+      "title": "T30 · MVP release: scale proof, soak, launch gates",
+      "url": "https://linear.app/devspace/issue/GAL-30/t30-mvp-release-scale-proof-soak-launch-gates",
+      "milestone": "M4 Fleet and MVP",
+      "context": "platform",
+      "door": "one-way",
+      "status": "Backlog"
+    }
+  ]
+}
