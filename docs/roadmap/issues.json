@@ -1,6 +1,6 @@
 {
   "project": "Anakin MVP",
-  "exportedAt": "2026-12-15",
+  "exportedAt": "2026-12-16",
   "issues": [
     {
       "id": "GAL-1",
@@ -9,7 +9,7 @@
       "milestone": "M0 Foundation",
       "context": "platform",
       "door": "one-way",
-      "status": "In Progress"
+      "status": "Done"
     },
     {
       "id": "GAL-2",
