@@ -8,7 +8,7 @@ Read this file, then the AGENTS.md of the directory you change.
 | --- | --- |
 | `make test-focus PKG=./internal/apps/app RUN=TestName` | One package while you work |
 | `make fmt` | Format all Go code |
-| `make verify` | Every check that needs no cluster. Run it before you call a change done |
+| `make verify` | Every check that needs no cluster. Commit first: it checks the messages of committed work only |
 | `make e2e` | The journeys that need a cluster |
 | `make roadmap` | Render ROADMAP.md and PROGRESS.md after a new export |
 
