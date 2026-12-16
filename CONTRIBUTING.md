@@ -10,7 +10,8 @@ You need Go 1.21 or newer, Git, Make and a C compiler (the race detector uses cg
 
 1. Read [AGENTS.md](AGENTS.md) and the AGENTS.md of each directory you change.
 2. Work with `make test-focus PKG=./path`.
-3. Run `make verify`. Pull requests run it and `make e2e`.
+3. Commit on a new branch. Any branch name works.
+4. Run `make verify` after the commit, because it checks only the messages of commits that exist. If it fails, amend the commit and run it again. Pull requests run it and `make e2e`.
 
 Every source file starts with these lines, in the comment style of its language:
 
@@ -28,6 +29,8 @@ The subject is `type(context): summary`.
 - A breaking change has `!` before the colon.
 
 Sign every commit off with `git commit -s`. The sign-off must carry the author's email and certifies the [Developer Certificate of Origin](https://developercertificate.org/) (DCO).
+
+Do not add a `Co-Authored-By` line for an AI tool. The pull request names the tool, see [AI assistance](#ai-assistance).
 
 ## Licence of contributions
 
