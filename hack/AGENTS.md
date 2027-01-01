@@ -12,8 +12,19 @@ A new check goes here only if no linter can do it, and it must run inside `make 
 
 ## The Makefile
 
+- It must work with GNU Make 3.81, which macOS ships.
 - `GOTOOLCHAIN` comes from `go.mod`, so an older or newer local Go builds the same.
+- The steps that `verify` depends on are not further gates.
 - actionlint runs without shellcheck and pyflakes, so its findings do not depend on what is installed.
+- `check-build` and `check-modules` set `GOWORK=off`, because `go.work` can hide a module that does not build alone.
+
+## The linter configuration
+
+- Every finding fails the build. Fix the code or remove the rule in `.golangci.yml`; never downgrade a rule to a warning.
+- depguard entries are plain prefixes: end them with `/`, or with `$` for one exact package.
+- `generated: disable` keeps a "Code generated" header from hiding a forbidden import. `uniq-by-line: false` keeps another linter from hiding depguard.
+- revive does not ask for comments on packages and exported names. Source files carry no explanatory comments; a fact that is still needed goes into the AGENTS.md of its directory.
+- gosec skips G204 and G304 in tests: they run fixed commands and read fixed files.
 
 ## The allowlists
 
@@ -51,6 +62,11 @@ A new check goes here only if no linter can do it, and it must run inside `make 
 - `make vuln` scans the packages in `testdata/vuln` first: `unused` must pass and `called` must be reported, so a scanner that finds nothing fails. Then it scans the three product modules for each system and architecture we build for, with the pinned Go first in `PATH`, because govulncheck asks that `go` for the language version.
 - GitHub turns off the schedule of a public repository after 60 days without activity, and nobody is told. Start `nightly` by hand before a release.
 
-Only the verify job fills the Go cache: a job that finishes earlier would save an almost empty cache under the same key.
+The commit check needs the branch itself, not the merge commit, and its full history. `timeout-minutes: 10` is the time budget for `make verify`. Only the verify job fills the Go cache: a job that finishes earlier would save an almost empty cache under the same key.
 
 actionlint and zizmor check every workflow. `TestWorkflows` checks what they cannot: pull requests run only the two gates, and a pinned action names its version.
+
+## The tests
+
+- A test that runs git or make removes the `GIT_*` and `MAKE*` variables of its caller.
+- `silencesDepguard` reads comments the way golangci-lint does in `pkg/result/processors/nolint_filter.go`.

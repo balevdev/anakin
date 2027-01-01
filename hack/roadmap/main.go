@@ -1,8 +1,6 @@
 // SPDX-FileCopyrightText: Boyan Balev and contributors
 // SPDX-License-Identifier: Elastic-2.0
 
-// Command roadmap renders ROADMAP.md and PROGRESS.md from the Linear export in
-// docs/roadmap/issues.json. With -check it writes nothing and fails on drift.
 package main
 
 import (
@@ -19,7 +17,6 @@ import (
 
 const source = "docs/roadmap/issues.json"
 
-// statuses are the Linear statuses in workflow order.
 var statuses = []string{"Backlog", "Todo", "In Progress", "In Review", "Done", "Canceled", "Duplicate"}
 
 type export struct {
@@ -109,7 +106,6 @@ func parse(raw []byte) (export, error) {
 	return exp, errors.Join(problems...)
 }
 
-// milestones returns the milestones in order of first appearance.
 func milestones(exp export) []string {
 	var names []string
 	for _, is := range exp.Issues {

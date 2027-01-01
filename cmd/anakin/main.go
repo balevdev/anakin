@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: Boyan Balev and contributors
 // SPDX-License-Identifier: Elastic-2.0
 
-// Command anakin is the command-line client.
 package main
 
 import (
