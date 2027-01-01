@@ -10,6 +10,7 @@ Read this file, then the AGENTS.md of the directory you change.
 | `make fmt` | Format all Go code |
 | `make verify` | Every check that needs no cluster. Commit first: it checks the messages of committed work only |
 | `make e2e` | The journeys that need a cluster |
+| `make dist` | The ten release binaries and their checksums |
 | `make roadmap` | Render ROADMAP.md and PROGRESS.md after a new export |
 
 `make verify` and `make e2e` are the only gates. Add a check to one of them; do not add a third.

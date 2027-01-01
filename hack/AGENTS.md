@@ -19,6 +19,12 @@ A new check goes here only if no linter can do it, and it must run inside `make 
 - `deps.allow` in the root: one line per direct dependency of `go.mod`, `api/go.mod` and `sdk/go.mod`, as `module context reason`. The contexts are the commit scopes. A module that two of them require has one line. A `replace` by another module counts as a direct dependency, and a `tool` line belongs in `tools/go.mod`.
 - `licences.allow` in the root: one SPDX identifier per line, for every package that ships, transitive ones included, on each platform we build for. No copyleft licence, because the product ships under the Elastic License 2.0. Tools in `tools/` do not ship and are not checked.
 - `licences.sh` gives identify_license every LICENSE, LICENCE, UNLICENSE and COPYING file from the package up to the root of its module. Each package needs one, and every file must be allowed. go-licenses is not used, because it judges only the first file it finds. The check also refuses a module whose `LICENSE.docs` is not on the list. Terms in a file with another name or in a source header are not seen, and neither is a sentence that no known licence has below an allowed text: read the licence of each new dependency.
+- `artifacts.allow` in the root: one line per release binary, as `name maximum` with the size in bytes. The names are public, see [ADR 0003](../docs/adr/0003-artifact-names.md). A binary that outgrows its maximum needs a reviewed change of its line.
+
+## The binaries
+
+- `make dist` overwrites its ten files and deletes nothing. `check-dist` refuses any other file in `dist/`, except below `images/` and `sbom/`.
+- The same commit gives the same bytes on every machine and path: `BUILD_ENV` fixes the build settings and `GOENV=off` ignores what `go env -w` saved, so a module proxy must be set in the environment. `TestDist` builds with hostile settings. No build time goes in. Go stamps the version from the tag, so a changed tree ends in `+dirty`, except for files that `.gitignore` or `.git/info/exclude` hide, and a commit without a tag gets a `v0.0.0-<time>-<commit>` version.
 
 ## The update policy
 
