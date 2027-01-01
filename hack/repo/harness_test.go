@@ -88,23 +88,30 @@ func TestWalkFiles(t *testing.T) {
 func TestToolsAreRebuilt(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
-	for _, path := range []string{"Makefile", "tools/go.mod", "tools/go.sum"} {
+	var tools []string
+	for _, path := range []string{"Makefile", "tools/go.mod", "tools/go.sum", "tools/zizmor.sha256"} {
 		src, err := os.ReadFile(filepath.Join(repoRoot(t), path))
 		if err != nil {
 			t.Fatal(err)
 		}
 		writeFile(t, filepath.Join(dir, path), string(src))
+		if path == "tools/go.mod" {
+			for _, m := range regexp.MustCompile(`(?m)^\t(\S+?)(?:/v\d+)?$`).FindAllSubmatch(src, -1) {
+				tools = append(tools, filepath.Base(string(m[1])))
+			}
+		}
 	}
-	tool := filepath.Join(dir, "bin", "golangci-lint")
-	writeFile(t, tool, "")
-	// The make that runs this test passes its own flags down.
-	env := slices.DeleteFunc(os.Environ(), func(v string) bool {
-		return strings.HasPrefix(v, "MAKE") || strings.HasPrefix(v, "MFLAGS=")
-	})
+	if !slices.Contains(tools, "golangci-lint") {
+		t.Fatalf("read tools %q from tools/go.mod, want golangci-lint among them", tools)
+	}
+	tools = append(tools, "zizmor")
+	for _, tool := range tools {
+		writeFile(t, filepath.Join(dir, "bin", tool), "")
+	}
 	run := func(flag string) int {
 		t.Helper()
 		cmd := exec.CommandContext(t.Context(), "make", flag, "tools")
-		cmd.Dir, cmd.Env = dir, env
+		cmd.Dir, cmd.Env = dir, cleanEnv()
 		out, err := cmd.CombinedOutput()
 		if cmd.ProcessState == nil || cmd.ProcessState.ExitCode() > 1 {
 			t.Fatalf("make %s tools: %v\n%s", flag, err, out)
@@ -116,11 +123,14 @@ func TestToolsAreRebuilt(t *testing.T) {
 	if code := run("--question"); code != 0 {
 		t.Fatalf("make would rebuild tools that exist (exit %d)", code)
 	}
-	if err := os.Remove(tool); err != nil {
-		t.Fatal(err)
-	}
-	if code := run("--question"); code != 1 {
-		t.Errorf("make would not rebuild a deleted tool (exit %d)", code)
+	for _, tool := range tools {
+		if err := os.Remove(filepath.Join(dir, "bin", tool)); err != nil {
+			t.Fatal(err)
+		}
+		if code := run("--question"); code != 1 {
+			t.Errorf("make would not rebuild a deleted %s (exit %d)", tool, code)
+		}
+		run("--touch")
 	}
 }
 
