@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: Boyan Balev and contributors
+# SPDX-License-Identifier: Elastic-2.0
+
+frozenLockfile: true
+minimumReleaseAge: 4320
+minimumReleaseAgeStrict: true
+minimumReleaseAgeIgnoreMissingTime: false
+strictDepBuilds: true
+allowBuilds: {}
+blockExoticSubdeps: true
+trustPolicy: no-downgrade

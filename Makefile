@@ -13,16 +13,17 @@ PKG ?= ./...
 RUN ?= .
 
 GO_MODULES := . api sdk
+RENOVATE := ghcr.io/renovatebot/renovate:45.56.0@sha256:0190da03e9fd33a6140ff2f0dd4ce404a41bd06092b071b03996ce634b6e130b
 LINT := $(CURDIR)/bin/golangci-lint
 TOOL_PACKAGES := $(shell sed -n '/^tool (/,/^)/s/^	//p' tools/go.mod)
 GO_TOOLS := $(addprefix bin/,$(notdir $(TOOL_PACKAGES)))
 
-.PHONY: help verify e2e test-focus fmt roadmap tools \
+.PHONY: help verify e2e test-focus fmt roadmap tools renovate-config \
 	check-build check-format check-lint check-workflows check-licences check-modules check-test \
 	check-commits check-roadmap
 
 help: ## List the targets
-	@awk -F ':.*## ' '/^[a-z0-9-]+:.*## / { printf "%-12s %s\n", $$1, $$2 }' Makefile
+	@awk -F ':.*## ' '/^[a-z0-9-]+:.*## / { printf "%-16s %s\n", $$1, $$2 }' Makefile
 
 verify: check-build check-format check-lint check-workflows check-licences check-modules check-test check-commits check-roadmap ## Run every check that needs no cluster
 
@@ -39,6 +40,10 @@ roadmap: ## Render ROADMAP.md and PROGRESS.md from the Linear export
 	go run ./hack/roadmap
 
 tools: $(GO_TOOLS) bin/zizmor ## Build the pinned tools into bin/
+
+renovate-config: ## Validate renovate.json with Renovate itself; needs Docker
+	docker run --rm --label project=anakin -v "$(CURDIR)/renovate.json:/repo/renovate.json:ro" -w /repo $(RENOVATE) \
+		renovate-config-validator --strict
 
 # go install leaves an unchanged binary alone, so touch it to mark it as built.
 $(GO_TOOLS): bin/%: tools/go.mod tools/go.sum

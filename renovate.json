@@ -1,0 +1,32 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:best-practices"],
+  "configMigration": false,
+  "gitAuthor": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+  "semanticCommits": "enabled",
+  "semanticCommitScope": "platform",
+  "commitBody": "Signed-off-by: {{{gitAuthor}}}",
+  "ignorePaths": ["**/node_modules/**", "**/testdata/**"],
+  "postUpdateOptions": ["gomodTidy"],
+  "vulnerabilityAlerts": { "minimumReleaseAge": "3 days" },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^go\\.work$/"],
+      "matchStrings": ["toolchain go(?<currentValue>\\S+)"],
+      "depNameTemplate": "go",
+      "datasourceTemplate": "golang-version"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^Makefile$/", "/^\\.ko\\.yaml$/"],
+      "matchStrings": ["(?<depName>[a-z0-9.-]+/[a-z0-9./-]+):(?<currentValue>[\\w.-]+)@(?<currentDigest>sha256:[0-9a-f]{64})"],
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    { "groupName": "go toolchain", "matchDatasources": ["golang-version"] },
+    { "groupName": "kubernetes", "matchPackageNames": ["k8s.io/**", "sigs.k8s.io/controller-runtime"] },
+    { "matchPackageNames": ["*"], "minimumReleaseAge": "3 days", "automerge": false }
+  ]
+}
