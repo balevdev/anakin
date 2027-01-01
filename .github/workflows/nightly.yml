@@ -30,6 +30,46 @@ jobs:
           cache: false
       - run: make vuln
 
+  dist-linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      sums: ${{ steps.dist.outputs.sums }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: make dist
+      - id: dist
+        run: echo "sums=$(base64 -w 0 dist/SHA256SUMS)" >> "$GITHUB_OUTPUT"
+
+  dist-macos:
+    needs: dist-linux
+    runs-on: macos-15
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: make dist
+      - run: diff <(base64 --decode <<< "$LINUX_SUMS") dist/SHA256SUMS
+        env:
+          LINUX_SUMS: ${{ needs.dist-linux.outputs.sums }}
+
   renovate-config:
     runs-on: ubuntu-24.04
     timeout-minutes: 10

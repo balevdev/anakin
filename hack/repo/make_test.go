@@ -24,7 +24,7 @@ func TestVerifyRunsTheSupplyChainChecks(t *testing.T) {
 		t.Fatal("Makefile has no verify target on one line")
 	}
 	steps := strings.Fields(string(line[1]))
-	for _, step := range []string{"check-workflows", "check-licences"} {
+	for _, step := range []string{"check-workflows", "check-licences", "check-dist"} {
 		if !slices.Contains(steps, step) {
 			t.Errorf("make verify does not run %s", step)
 		}

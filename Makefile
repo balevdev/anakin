@@ -14,19 +14,23 @@ PKG ?= ./...
 RUN ?= .
 
 GO_MODULES := . api sdk
+BUILD_ENV := CGO_ENABLED=0 GO111MODULE=on GOWORK=off GOENV=off GOFLAGS="-trimpath -buildvcs=true" \
+	GOAMD64=v1 GOARM64=v8.0 GOEXPERIMENT= GOFIPS140=off GO_EXTLINK_ENABLED= \
+	GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=status.showUntrackedFiles GIT_CONFIG_VALUE_0=normal \
+	GIT_CONFIG_KEY_1=core.excludesFile GIT_CONFIG_VALUE_1=/dev/null
 RENOVATE := ghcr.io/renovatebot/renovate:45.56.0@sha256:0190da03e9fd33a6140ff2f0dd4ce404a41bd06092b071b03996ce634b6e130b
 LINT := $(CURDIR)/bin/golangci-lint
 TOOL_PACKAGES := $(shell sed -n '/^tool (/,/^)/s/^	//p' tools/go.mod)
 GO_TOOLS := $(addprefix bin/,$(notdir $(TOOL_PACKAGES)))
 
-.PHONY: help verify e2e test-focus fmt roadmap tools renovate-config vuln \
+.PHONY: help verify e2e test-focus fmt roadmap tools renovate-config vuln dist \
 	check-build check-format check-lint check-workflows check-licences check-modules check-test \
-	check-commits check-roadmap
+	check-dist check-commits check-roadmap
 
 help: ## List the targets
 	@awk -F ':.*## ' '/^[a-z0-9-]+:.*## / { printf "%-16s %s\n", $$1, $$2 }' Makefile
 
-verify: check-build check-format check-lint check-workflows check-licences check-modules check-test check-commits check-roadmap ## Run every check that needs no cluster
+verify: check-build check-format check-lint check-workflows check-licences check-modules check-test check-dist check-commits check-roadmap ## Run every check that needs no cluster
 
 e2e: ## Run the journeys that need a real cluster
 	go test -count=1 -tags e2e ./test/e2e/...
@@ -41,6 +45,13 @@ roadmap: ## Render ROADMAP.md and PROGRESS.md from the Linear export
 	go run ./hack/roadmap
 
 tools: $(GO_TOOLS) bin/zizmor ## Build the pinned tools into bin/
+
+dist: ## Build the release binaries and their checksums into dist/
+	mkdir -p dist
+	printf '%s\n' anakin/{darwin,linux,windows}/{amd64,arm64} {anakind,anakin-agent}/linux/{amd64,arm64} | xargs -P 8 -n 1 bash -c ' \
+		IFS=/ read -r command os arch <<< $$1; ext=; test $$os != windows || ext=.exe; \
+		$(BUILD_ENV) GOOS=$$os GOARCH=$$arch go build -o dist/$$command-$$os-$$arch$$ext ./cmd/$$command' build
+	(cd dist; shasum -a 256 anakin*) > dist/SHA256SUMS
 
 renovate-config: ## Validate renovate.json with Renovate itself; needs Docker
 	docker run --rm --label project=anakin -v "$(CURDIR)/renovate.json:/repo/renovate.json:ro" -w /repo $(RENOVATE) \
@@ -90,6 +101,15 @@ check-test test-focus: bin/actionlint bin/golangci-lint bin/identify_license bin
 
 check-test:
 	for m in $(GO_MODULES); do (cd $$m && go test -race -count=1 ./...) || exit 1; done
+
+check-dist: dist
+	@test -s artifacts.allow || { echo "artifacts.allow is missing or empty; add a name and a maximum size in bytes per line"; exit 1; }
+	@diff <((echo SHA256SUMS; cut -d' ' -f1 artifacts.allow) | LC_ALL=C sort) <(cd dist; find . ! -type d ! -path './images/*' ! -path './sbom/*' | sed 's,^\./,,' | LC_ALL=C sort) || \
+		{ echo "artifacts.allow (<) and dist/ (>) differ; remove old files, or read docs/adr/0003-artifact-names.md before a rename"; exit 1; }
+	@while read -r name max || test -n "$$name"; do \
+		size=$$(($$(wc -c < "dist/$$name"))); \
+		test "$$size" -le "$$max" || { echo "dist/$$name has $$size bytes, its maximum in artifacts.allow is '$$max'"; exit 1; }; \
+	done < artifacts.allow
 
 check-commits:
 	go run ./hack/commits

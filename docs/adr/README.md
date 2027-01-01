@@ -19,3 +19,4 @@ Door: one-way | two-way
 | --- | --- |
 | [0001](0001-licence.md) | Elastic License 2.0 |
 | [0002](0002-bounded-contexts.md) | Seven bounded contexts in one Go module |
+| [0003](0003-artifact-names.md) | Names of the release artifacts |
