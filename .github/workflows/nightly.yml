@@ -30,13 +30,18 @@ jobs:
           cache: false
       - run: make vuln
 
-  dist-linux:
+  images-linux:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 30
     permissions:
       contents: read
+    services:
+      registry:
+        image: registry:3.1.5@sha256:b16f50434f3fc0f545c4b340b166b0d80f229c027859729bff1407396d006586
+        ports:
+          - 127.0.0.1:5001:5000
     outputs:
-      sums: ${{ steps.dist.outputs.sums }}
+      sums: ${{ steps.sums.outputs.sums }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -46,14 +51,15 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
-      - run: make dist
-      - id: dist
-        run: echo "sums=$(base64 -w 0 dist/SHA256SUMS)" >> "$GITHUB_OUTPUT"
+      - run: make run-images
+      - id: sums
+        run: echo "sums=$(find . -type f -exec shasum -a 256 {} + | LC_ALL=C sort | base64 -w 0)" >> "$GITHUB_OUTPUT"
+        working-directory: dist
 
-  dist-macos:
-    needs: dist-linux
+  images-macos:
+    needs: images-linux
     runs-on: macos-15
-    timeout-minutes: 20
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -65,10 +71,11 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
-      - run: make dist
-      - run: diff <(base64 --decode <<< "$LINUX_SUMS") dist/SHA256SUMS
+      - run: make images
+      - run: base64 --decode <<< "$LINUX_SUMS" | shasum -a 256 -c -
+        working-directory: dist
         env:
-          LINUX_SUMS: ${{ needs.dist-linux.outputs.sums }}
+          LINUX_SUMS: ${{ needs.images-linux.outputs.sums }}
 
   renovate-config:
     runs-on: ubuntu-24.04
