@@ -11,6 +11,7 @@ A new check goes here only if no linter can do it, and it must run inside `make 
 
 ## The Makefile
 
+- `GOTOOLCHAIN` comes from `go.mod`, so an older or newer local Go builds the same.
 - actionlint runs without shellcheck and pyflakes, so its findings do not depend on what is installed.
 
 ## The allowlists
@@ -29,6 +30,11 @@ A new check goes here only if no linter can do it, and it must run inside `make 
 - GAL-14 and GAL-17 add the checks that run pnpm and cargo-deny.
 
 ## The workflows
+
+`verify.yml` runs the two gates. `nightly.yml` runs what needs the network or can fail without a change here: a new advisory must not block an unrelated merge.
+
+- `make vuln` scans the packages in `testdata/vuln` first: `unused` must pass and `called` must be reported, so a scanner that finds nothing fails. Then it scans the three product modules for each system and architecture we build for, with the pinned Go first in `PATH`, because govulncheck asks that `go` for the language version.
+- GitHub turns off the schedule of a public repository after 60 days without activity, and nobody is told. Start `nightly` by hand before a release.
 
 Only the verify job fills the Go cache: a job that finishes earlier would save an almost empty cache under the same key.
 
