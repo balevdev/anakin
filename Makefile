@@ -19,11 +19,12 @@ BUILD_ENV := CGO_ENABLED=0 GO111MODULE=on GOWORK=off GOENV=off GOFLAGS="-trimpat
 	GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=status.showUntrackedFiles GIT_CONFIG_VALUE_0=normal \
 	GIT_CONFIG_KEY_1=core.excludesFile GIT_CONFIG_VALUE_1=/dev/null
 RENOVATE := ghcr.io/renovatebot/renovate:45.56.0@sha256:0190da03e9fd33a6140ff2f0dd4ce404a41bd06092b071b03996ce634b6e130b
+REGISTRY := 127.0.0.1:5001
 LINT := $(CURDIR)/bin/golangci-lint
 TOOL_PACKAGES := $(shell sed -n '/^tool (/,/^)/s/^	//p' tools/go.mod)
 GO_TOOLS := $(addprefix bin/,$(notdir $(TOOL_PACKAGES)))
 
-.PHONY: help verify e2e test-focus fmt roadmap tools renovate-config vuln dist \
+.PHONY: help verify e2e test-focus fmt roadmap tools renovate-config vuln dist images run-images \
 	check-build check-format check-lint check-workflows check-licences check-modules check-test \
 	check-dist check-commits check-roadmap
 
@@ -52,6 +53,27 @@ dist: ## Build the release binaries and their checksums into dist/
 		IFS=/ read -r command os arch <<< $$1; ext=; test $$os != windows || ext=.exe; \
 		$(BUILD_ENV) GOOS=$$os GOARCH=$$arch go build -o dist/$$command-$$os-$$arch$$ext ./cmd/$$command' build
 	(cd dist; shasum -a 256 anakin*) > dist/SHA256SUMS
+
+images: dist bin/ko bin/syft bin/sbom-utility ## Build the images and all SBOMs into dist/; needs the network
+	@command -v jq > /dev/null || { echo "make images needs jq; install it"; exit 1; }
+	for name in anakind anakin-agent; do \
+		$(BUILD_ENV) bin/ko build --push=false --sbom=none --oci-layout-path=dist/images/$$name ./cmd/$$name || exit 1; \
+		index=$$(jq '.manifests |= .[-1:]' dist/images/$$name/index.json) && echo "$$index" > dist/images/$$name/index.json || exit 1; \
+	done
+	hack/sbom.sh
+	go test -count=1 -tags images -run 'TestImages|TestSBOMs' ./hack/repo
+
+run-images: images ## Push the images to the registry on this machine and start them; needs Docker
+	$(BUILD_ENV) GOOS=linux go build -o bin/uid ./hack/repo/testdata/uid
+	set -e; run="docker run --rm --pull=always --label project=anakin"; \
+	for name in anakind anakin-agent; do \
+		want=$(REGISTRY)/$$name@$$(jq -r '.manifests[0].digest' dist/images/$$name/index.json); \
+		pushed=$$(KO_DOCKER_REPO=$(REGISTRY)/$$name $(BUILD_ENV) bin/ko build --bare --sbom=none ./cmd/$$name); \
+		test "$$pushed" = "$$want" || { echo "ko pushed $$pushed, dist/images has $$want"; exit 1; }; \
+		$$run "$$want" --help || test $$? -lt 125 || { echo "$$want does not start"; exit 1; }; \
+		uid=$$($$run -v "$(CURDIR)/bin/uid:/uid:ro" --entrypoint /uid "$$want"); \
+		test "$$uid" -gt 0 || { echo "$$want runs as user '$$uid', want one that is not root"; exit 1; }; \
+	done
 
 renovate-config: ## Validate renovate.json with Renovate itself; needs Docker
 	docker run --rm --label project=anakin -v "$(CURDIR)/renovate.json:/repo/renovate.json:ro" -w /repo $(RENOVATE) \

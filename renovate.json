@@ -27,6 +27,7 @@
   "packageRules": [
     { "groupName": "go toolchain", "matchDatasources": ["golang-version"] },
     { "groupName": "kubernetes", "matchPackageNames": ["k8s.io/**", "sigs.k8s.io/controller-runtime"] },
+    { "matchPackageNames": ["go.yaml.in/yaml/v4"], "enabled": false },
     { "matchPackageNames": ["*"], "minimumReleaseAge": "3 days", "automerge": false }
   ]
 }
