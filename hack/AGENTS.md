@@ -55,6 +55,12 @@ A new check goes here only if no linter can do it, and it must run inside `make 
 - Renovate holds back an update without a release time. The distroless base image has none, so a person approves that update on the dependency dashboard.
 - GAL-14 and GAL-17 add the checks that run pnpm and cargo-deny.
 
+## What the checks cannot see
+
+- depguard sees direct imports only. The kernel is limited to the standard library and `api/` so that little can leak through it.
+- Files behind a build tag that is not active, such as `//go:build windows` on Linux, are not linted.
+- Required checks are set on GitHub, outside the repository.
+
 ## The workflows
 
 `verify.yml` runs the two gates. `nightly.yml` runs what needs the network or can fail without a change here: a new advisory must not block an unrelated merge.

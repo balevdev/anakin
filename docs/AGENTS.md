@@ -2,7 +2,6 @@
 
 - `adr/`: decisions, in the format of [adr/README.md](adr/README.md).
 - `context-map.md`: what each bounded context owns.
-- `invariants.md`: every invariant and the one place that enforces it.
 - `lessons.md`: defects that review caught, one line each.
 - `roadmap/issues.json`: the export of the top-level Linear issues.
 

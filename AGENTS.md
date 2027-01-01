@@ -26,7 +26,7 @@ Read this file, then the AGENTS.md of the directory you change.
 | [internal/](internal/AGENTS.md) | The kernel, the bounded contexts and the API surface |
 | [web/](web/AGENTS.md), [desktop/](desktop/AGENTS.md) | Web console and desktop app |
 | [deploy/](deploy/AGENTS.md) | Installation manifests |
-| [docs/](docs/AGENTS.md) | Decisions, context map, invariants, lessons, roadmap export |
+| [docs/](docs/AGENTS.md) | Decisions, context map, lessons, roadmap export |
 | [test/](test/AGENTS.md) | End-to-end journeys |
 | [hack/](hack/AGENTS.md) | Checks of the repository itself |
 | [tools/](tools/AGENTS.md) | Pinned tool versions, own Go module |
@@ -35,7 +35,7 @@ Read this file, then the AGENTS.md of the directory you change.
 
 1. A context imports only `api/`, `internal/kernel` and its own packages. See [docs/context-map.md](docs/context-map.md).
 2. `domain` packages do no I/O and use no Kubernetes client.
-3. Each invariant is enforced in one place and listed in [docs/invariants.md](docs/invariants.md).
+3. Each rule is enforced in one place. Readers rely on it and do not check it again.
 4. A linter finding is fixed in the code. `nolint` needs the linter's name and a reason, and never covers depguard.
 5. A decision that is hard to reverse gets an ADR in [docs/adr/](docs/adr/README.md).
 6. Commits are `type(context): summary` with a sign-off (`git commit -s`). See [CONTRIBUTING.md](CONTRIBUTING.md).
