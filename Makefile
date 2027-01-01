@@ -18,12 +18,13 @@ TOOL_PACKAGES := $(shell sed -n '/^tool (/,/^)/s/^	//p' tools/go.mod)
 GO_TOOLS := $(addprefix bin/,$(notdir $(TOOL_PACKAGES)))
 
 .PHONY: help verify e2e test-focus fmt roadmap tools \
-	check-build check-format check-lint check-workflows check-modules check-test check-commits check-roadmap
+	check-build check-format check-lint check-workflows check-licences check-modules check-test \
+	check-commits check-roadmap
 
 help: ## List the targets
 	@awk -F ':.*## ' '/^[a-z0-9-]+:.*## / { printf "%-12s %s\n", $$1, $$2 }' Makefile
 
-verify: check-build check-format check-lint check-workflows check-modules check-test check-commits check-roadmap ## Run every check that needs no cluster
+verify: check-build check-format check-lint check-workflows check-licences check-modules check-test check-commits check-roadmap ## Run every check that needs no cluster
 
 e2e: ## Run the journeys that need a real cluster
 	go test -count=1 -tags e2e ./test/e2e/...
@@ -66,10 +67,13 @@ check-workflows: bin/actionlint bin/zizmor
 	bin/actionlint -shellcheck= -pyflakes=
 	bin/zizmor --offline --strict-collection --no-progress .github
 
+check-licences: bin/identify_license
+	bash hack/licences.sh $(GO_MODULES)
+
 check-modules:
 	for m in $(GO_MODULES) tools; do (cd $$m && GOWORK=off go mod verify && GOWORK=off go mod tidy -diff) || exit 1; done
 
-check-test test-focus: bin/actionlint bin/golangci-lint bin/zizmor
+check-test test-focus: bin/actionlint bin/golangci-lint bin/identify_license bin/zizmor
 
 check-test:
 	for m in $(GO_MODULES); do (cd $$m && go test -race -count=1 ./...) || exit 1; done

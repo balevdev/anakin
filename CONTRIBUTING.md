@@ -9,7 +9,7 @@ You need Go 1.21 or newer, Git, Make and a C compiler (the race detector uses cg
 ## Make the change
 
 1. Read [AGENTS.md](AGENTS.md) and the AGENTS.md of each directory you change.
-2. Work with `make test-focus PKG=./path`.
+2. Work with `make test-focus PKG=./path`. A new dependency needs a line in `deps.allow` and a licence in `licences.allow`.
 3. Commit on a new branch. Any branch name works.
 4. Run `make verify` after the commit, because it checks only the messages of commits that exist. If it fails, amend the commit and run it again. Pull requests run it and `make e2e`.
 
