@@ -4,7 +4,10 @@
 package repo
 
 import (
+	"os"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -153,5 +156,37 @@ func TestLicenceCheck(t *testing.T) {
 			}
 			requireRefusal(t, out, ok, tt.want...)
 		})
+	}
+}
+
+func TestLicenceListsAgree(t *testing.T) {
+	t.Parallel()
+	allow, err := os.ReadFile(filepath.Join(repoRoot(t), "licences.allow"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	deny, err := os.ReadFile(filepath.Join(repoRoot(t), "deny.toml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	block := regexp.MustCompile(`(?ms)^\[licenses\]$.*?^allow = \[(.*?)\]`).FindSubmatch(deny)
+	if block == nil {
+		t.Fatal("deny.toml has no allow list in [licenses]")
+	}
+	want := strings.Fields(string(allow))
+	var got []string
+	for _, m := range regexp.MustCompile(`"([^"]+)"`).FindAllSubmatch(block[1], -1) {
+		got = append(got, string(m[1]))
+	}
+	slices.Sort(want)
+	slices.Sort(got)
+	if len(want) == 0 || !slices.Equal(got, want) {
+		t.Errorf("deny.toml allows %q, licences.allow allows %q", got, want)
+	}
+	copyleft := regexp.MustCompile(`GPL|MPL|EPL|CDDL|EUPL|OSL|SSPL`)
+	for _, name := range want {
+		if copyleft.MatchString(name) {
+			t.Errorf("licences.allow has the copyleft licence %s", name)
+		}
 	}
 }
