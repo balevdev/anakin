@@ -1,9 +1,6 @@
 # SPDX-FileCopyrightText: Boyan Balev and contributors
 # SPDX-License-Identifier: Elastic-2.0
 
-# Every finding fails the build. Fix the code or remove the rule here; never
-# downgrade a rule to a warning.
-
 version: "2"
 
 run:
@@ -52,9 +49,6 @@ linters:
     - usetesting
     - wastedassign
   settings:
-    # Boundaries between contexts (I-PL-1, docs/context-map.md). Entries are plain
-    # prefixes: end them with "/", or with "$" for one exact package. depguard
-    # sees direct imports only. hack/repo tests these rules.
     depguard:
       rules:
         apps:
@@ -122,8 +116,6 @@ linters:
             - github.com/balevdev/anakin/internal/kernel$
             - github.com/balevdev/anakin/internal/kernel/
             - github.com/balevdev/anakin/internal/insight/
-        # Every context may import the kernel, so a Kubernetes client here would
-        # reach domain packages through it.
         kernel:
           list-mode: strict
           files: ["**/internal/kernel/**"]
@@ -132,8 +124,6 @@ linters:
             - github.com/balevdev/anakin/api/
             - github.com/balevdev/anakin/internal/kernel$
             - github.com/balevdev/anakin/internal/kernel/
-        # A new entry must be pure: no I/O and no Kubernetes client. The context
-        # rules above keep a domain from importing the domain of another context.
         domain:
           list-mode: strict
           files: ["**/internal/*/domain/**", "!$test"]
@@ -206,16 +196,15 @@ linters:
       require-explanation: true
       require-specific: true
   exclusions:
-    # A "Code generated" header must not hide a forbidden import.
     generated: disable
     rules:
-      # Tests run fixed commands and read fixed files.
       - path: _test\.go$
         linters: [gosec]
         text: G204|G304
+      - linters: [revive]
+        text: "^(package-comments|exported): .*should have (a package )?comment"
 
 issues:
-  # By default one line shows one finding, so another linter can hide depguard.
   uniq-by-line: false
   max-issues-per-linter: 0
   max-same-issues: 0

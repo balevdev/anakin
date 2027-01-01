@@ -21,8 +21,6 @@ import (
 
 const module = "github.com/balevdev/anakin"
 
-// TestBoundaryFixture proves that the linter reports the two forbidden imports
-// in testdata/boundaries and nothing else.
 func TestBoundaryFixture(t *testing.T) {
 	t.Parallel()
 	want := []string{
@@ -33,8 +31,6 @@ func TestBoundaryFixture(t *testing.T) {
 	compare(t, got, want)
 }
 
-// TestEveryContextHasRules generates one set of allowed and forbidden imports
-// for each directory under internal/, so a context without a depguard rule fails.
 func TestEveryContextHasRules(t *testing.T) {
 	t.Parallel()
 	const internal = module + "/internal/"
@@ -88,7 +84,6 @@ func TestEveryContextHasRules(t *testing.T) {
 		write(base+"domain/allowed.go", "domain",
 			"errors", module+"/api/v1", internal+"kernel", internal+"kernel/clock", internal+name+"/domain/rules")
 		for _, layer := range []string{"adapters", "app", "port"} {
-			// A package below the layer, because app itself imports domain.
 			write(base+layer+"/leaf/stub.go", "leaf")
 			forbid(base+"domain/"+layer+".go", "domain", internal+name+"/"+layer+"/leaf")
 		}
@@ -103,8 +98,6 @@ func TestEveryContextHasRules(t *testing.T) {
 	compare(t, got, want)
 }
 
-// TestBoundariesAreNotSilenced rejects nolint comments that would hide a
-// depguard finding.
 func TestBoundariesAreNotSilenced(t *testing.T) {
 	t.Parallel()
 	walkRepo(t, func(path string, src []byte) {
@@ -117,8 +110,6 @@ func TestBoundariesAreNotSilenced(t *testing.T) {
 	})
 }
 
-// TestNolintSpellings runs golangci-lint on each spelling, so silencedLines
-// cannot drift from what the linter honours.
 func TestNolintSpellings(t *testing.T) {
 	t.Parallel()
 	spellings := []struct {
@@ -169,8 +160,6 @@ func TestNolintSpellings(t *testing.T) {
 	}
 }
 
-// silencedLines returns the lines of nolint comments that cover depguard. It
-// reads comments the way golangci-lint does, in pkg/result/processors/nolint_filter.go.
 func silencedLines(t *testing.T, path string, src []byte) []int {
 	t.Helper()
 	fset := token.NewFileSet()
@@ -207,13 +196,10 @@ func silencesDepguard(comment string) bool {
 	return false
 }
 
-// lint runs golangci-lint with the repository config on the module in dir and
-// returns each distinct "file linter" pair, sorted.
 func lint(t *testing.T, dir string) []string {
 	t.Helper()
 	root := repoRoot(t)
 	config := filepath.Join(root, ".golangci.yml")
-	// Reading the config makes it an input of the Go test cache.
 	if _, err := os.ReadFile(config); err != nil {
 		t.Fatal(err)
 	}
@@ -230,7 +216,6 @@ func lint(t *testing.T, dir string) []string {
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	err = cmd.Run()
-	// Exit code 1 means findings. Anything else means the linter did not run.
 	if exit := (*exec.ExitError)(nil); err != nil && (!errors.As(err, &exit) || exit.ExitCode() != 1) {
 		t.Fatalf("golangci-lint did not run (try make tools): %v\n%s", err, stderr.String())
 	}
@@ -274,8 +259,6 @@ func compare(t *testing.T, got, want []string) {
 	}
 }
 
-// contextDirs lists the directories under internal/ that need a depguard rule.
-// Only surface, the API edge, may import every context.
 func contextDirs(t *testing.T) []string {
 	t.Helper()
 	entries, err := os.ReadDir(filepath.Join(repoRoot(t), "internal"))
@@ -303,8 +286,6 @@ func repoRoot(t *testing.T) string {
 	return root
 }
 
-// walkRepo calls visit for every file of the repository, without build outputs
-// and the private directories of tools, such as .git and .claude.
 func walkRepo(t *testing.T, visit func(path string, src []byte)) {
 	t.Helper()
 	if err := walkFiles(os.DirFS(repoRoot(t)), visit); err != nil {

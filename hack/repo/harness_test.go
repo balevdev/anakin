@@ -45,7 +45,6 @@ func TestEveryTopLevelDirectoryHasAgentsFile(t *testing.T) {
 	}
 }
 
-// TestLicenceHeaders covers source files whose format has comments.
 func TestLicenceHeaders(t *testing.T) {
 	t.Parallel()
 	names := []string{"Makefile", "Dockerfile", ".gitignore"}
@@ -84,7 +83,6 @@ func TestWalkFiles(t *testing.T) {
 	}
 }
 
-// TestToolsAreRebuilt covers a tool that was deleted after it was built.
 func TestToolsAreRebuilt(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
@@ -118,7 +116,6 @@ func TestToolsAreRebuilt(t *testing.T) {
 		}
 		return cmd.ProcessState.ExitCode()
 	}
-	// --touch marks the tools as built, --question exits 1 if they are not.
 	run("--touch")
 	if code := run("--question"); code != 0 {
 		t.Fatalf("make would rebuild tools that exist (exit %d)", code)
@@ -134,8 +131,6 @@ func TestToolsAreRebuilt(t *testing.T) {
 	}
 }
 
-// TestWorkflows requires that pull requests run both gates and nothing else
-// (I-PL-2), and that every action is pinned to a commit.
 func TestWorkflows(t *testing.T) {
 	t.Parallel()
 	workflows := map[string]string{}
@@ -160,7 +155,7 @@ func TestWorkflowProblems(t *testing.T) {
 	tests := []struct {
 		name      string
 		workflows map[string]string
-		want      []string // part of each problem, in order
+		want      []string
 	}{
 		{"both gates", map[string]string{"a": trigger + verify + e2e}, nil},
 		{"one gate per workflow", map[string]string{"a": trigger + verify, "b": trigger + e2e}, nil},
@@ -189,7 +184,6 @@ func TestWorkflowProblems(t *testing.T) {
 	}
 }
 
-// workflowProblems takes the workflow sources by path.
 func workflowProblems(workflows map[string]string) []string {
 	step := regexp.MustCompile(`(?m)^\s*(?:- )?(run|uses):\s*(.*)$`)
 	pinned := regexp.MustCompile(`^[\w./-]+@[0-9a-f]{40} # v\S+$`)
@@ -198,7 +192,6 @@ func workflowProblems(workflows map[string]string) []string {
 	var problems, ran []string
 	for _, path := range slices.Sorted(maps.Keys(workflows)) {
 		src := workflows[path]
-		// Broader than the trigger, so an unusual way to write it is still checked.
 		pullRequest := strings.Contains(src, "pull_request")
 		onPullRequest := trigger.MatchString(src)
 		for _, m := range step.FindAllStringSubmatch(src, -1) {

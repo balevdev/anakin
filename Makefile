@@ -1,10 +1,6 @@
 # SPDX-FileCopyrightText: Boyan Balev and contributors
 # SPDX-License-Identifier: Elastic-2.0
 
-# verify and e2e are the only gates (I-PL-2). The targets they depend on are
-# their steps, not further ways to check the repository.
-# This file must work with GNU Make 3.81, which macOS ships.
-
 SHELL := /bin/bash
 export GOTOOLCHAIN := $(shell sed -n 's/^toolchain //p' go.mod)
 unexport CDPATH
@@ -86,7 +82,6 @@ vuln: bin/govulncheck ## Look for known vulnerabilities in code we call; needs t
 	export PATH="$$(go env GOROOT)/bin:$$PATH"; for m in $(GO_MODULES); do for os in darwin linux windows; do for arch in amd64 arm64; do \
 		(cd $$m && GOOS=$$os GOARCH=$$arch GOWORK=off $(CURDIR)/bin/govulncheck ./...) || exit 1; done; done; done
 
-# go install leaves an unchanged binary alone, so touch it to mark it as built.
 $(GO_TOOLS): bin/%: tools/go.mod tools/go.sum
 	cd tools && GOWORK=off GOBIN="$(CURDIR)/bin" go install $(filter %/$*,$(TOOL_PACKAGES))
 	@touch $@
@@ -99,7 +94,6 @@ bin/zizmor: tools/zizmor.sha256
 	(cd "$$tmp"; echo "$$line" | shasum -a 256 -c -); \
 	mkdir -p bin; tar -xzf "$$tmp/$${line##* }" -C "$$tmp" zizmor; mv "$$tmp/zizmor" $@; touch $@
 
-# go.work can hide a module that does not build alone.
 check-build:
 	for m in $(GO_MODULES); do (cd $$m && GOWORK=off go build ./...) || exit 1; done
 

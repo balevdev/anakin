@@ -21,7 +21,7 @@ func TestCheck(t *testing.T) {
 	tests := []struct {
 		name    string
 		message string
-		want    string // part of the only problem, empty when the commit is valid
+		want    string
 	}{
 		{"valid", "feat(apps): add releases" + signOff, ""},
 		{"breaking change", "feat(apps)!: drop v1" + signOff, ""},
@@ -52,10 +52,7 @@ func TestCheck(t *testing.T) {
 	}
 }
 
-// TestRun covers which commits are read. It changes the working directory, so
-// it cannot run in parallel.
 func TestRun(t *testing.T) {
-	// Git sets GIT_DIR for hooks and rebase --exec. No git command below may follow it.
 	caller := filepath.Join(t.TempDir(), "caller.git")
 	t.Setenv("GIT_DIR", caller)
 	t.Cleanup(func() {
@@ -119,8 +116,6 @@ func TestRun(t *testing.T) {
 	})
 }
 
-// unsetGitEnv removes every GIT_ variable until the test ends, for runGit and
-// for the code under test.
 func unsetGitEnv(t *testing.T) {
 	t.Helper()
 	for _, v := range os.Environ() {
@@ -128,7 +123,7 @@ func unsetGitEnv(t *testing.T) {
 		if !strings.HasPrefix(name, "GIT_") {
 			continue
 		}
-		t.Setenv(name, value) // restores the variable when the test ends
+		t.Setenv(name, value)
 		if err := os.Unsetenv(name); err != nil {
 			t.Fatal(err)
 		}
@@ -154,7 +149,6 @@ func addCommit(t *testing.T, message string) {
 	runGit(t, "commit", "--quiet", "--allow-empty", "-m", message)
 }
 
-// runGit ignores the developer's own git configuration.
 func runGit(t *testing.T, args ...string) {
 	t.Helper()
 	cmd := exec.CommandContext(t.Context(), "git", args...)

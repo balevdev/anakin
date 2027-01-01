@@ -34,7 +34,6 @@ func TestParseRejects(t *testing.T) {
 	}
 }
 
-// TestRun changes the working directory, so it cannot run in parallel.
 func TestRun(t *testing.T) {
 	t.Chdir(t.TempDir())
 	if err := os.MkdirAll(filepath.Dir(source), 0o750); err != nil {

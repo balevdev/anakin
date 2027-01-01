@@ -1,8 +1,6 @@
 // SPDX-FileCopyrightText: Boyan Balev and contributors
 // SPDX-License-Identifier: Elastic-2.0
 
-// Command commits checks the subject and the DCO sign-off of every commit that
-// is not on origin/main. Without origin/main it checks all of HEAD.
 package main
 
 import (
@@ -54,8 +52,6 @@ func run(ctx context.Context) error {
 	return nil
 }
 
-// loadScopes returns the directories under internal/ plus platform, which
-// covers everything no single context owns, the kernel included.
 func loadScopes(dir string) ([]string, error) {
 	entries, err := os.ReadDir(dir)
 	if err != nil {
@@ -70,7 +66,6 @@ func loadScopes(dir string) ([]string, error) {
 	return scopes, nil
 }
 
-// loadCommits skips merge commits: GitHub writes them without a sign-off.
 func loadCommits(ctx context.Context) ([]commit, error) {
 	shallow, err := git(ctx, "rev-parse", "--is-shallow-repository")
 	if err != nil {
@@ -132,7 +127,6 @@ func check(c commit, scopes []string) []string {
 	return problems
 }
 
-// refExists separates a missing ref (exit code 1) from a git failure.
 func refExists(ctx context.Context, ref string) (bool, error) {
 	_, err := git(ctx, "rev-parse", "--verify", "--quiet", ref)
 	if exit := (*exec.ExitError)(nil); errors.As(err, &exit) && exit.ExitCode() == 1 {
